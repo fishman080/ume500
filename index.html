@@ -5,18 +5,26 @@
 <meta name="robots" content="noindex">
 <meta property="og:title" content="小青梅的 500 天｜梅問屋梅子元氣館">
 <meta property="og:description" content="手機 3D 闖關遊戲：選一個版本，闖過五關，收集六款梅問屋商品！">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icon180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="小青梅">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>小青梅的 500 天</title>
 <meta name="claude:search" content="梅問屋梅子元氣館的 3D 手機射擊闖關遊戲，橫式畫面。玩家操控小青梅跑跳射擊，過五關（熟度快遞、去籽大作戰、梅胚大冒險、500 天轉轉蓋、烤梅子），收集 6 款梅問屋商品和 25 張梅子知識圖鑑，打倒黴菌大王後拿兌換券到櫃台領小禮。也叫 3D 集章遊戲、產品互動遊戲、3D shooter、scavenger hunt。">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8FD0EE">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <style>
 :root{color-scheme:light;--plum:#A02859;--deep:#3D1B4E;--cream:#FFF8F0;--gold:#E8B86D;--green:#7FA52E;--ink:#3A1A35;--soft:#F6DDD3}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:#3D1B4E;color:var(--ink);font:17px/1.5 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden;-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:none}
+/* 底色用天空藍：瀏覽器上下列會跟著染色，不會變成黑邊。高度用 lvh，場景一路畫到瀏覽器列的後面 */
+html,body{height:100vh;height:100lvh;background:#8FD0EE;overflow:hidden}
+body{margin:0;position:relative;color:var(--ink);font:17px/1.5 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden;-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:none}
 /* 整個遊戲放在 #app：直拿手機時自動轉 90 度，永遠是橫的 */
-#app{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden;background:#8FD0EE;--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right))}
-#app.rot{--l:max(14px,env(safe-area-inset-top));--r:max(14px,env(safe-area-inset-bottom))}
+#app{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden;background:#8FD0EE;--b:var(--xb,0px);--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right))}
+#app.rot{--l:max(14px,env(safe-area-inset-top));--r:calc(max(14px,env(safe-area-inset-bottom)) + var(--xr,0px))}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 h1,h2,h3,p{margin:0}h1,h2,h3,b{font-weight:400}
@@ -24,7 +32,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b{font-weight:400}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;outline:0}
 #wipe{position:absolute;inset:0;background:var(--plum);opacity:0;pointer-events:none;transition:opacity .25s;z-index:4}
 #wipe.on{opacity:1}
-#lost{position:absolute;inset:0;z-index:20;background:#3D1B4Ee6;color:#fff;font-size:21px;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center}#lost[hidden]{display:none}#lost .go{padding:12px 34px}
+:is(#lost,#how){position:absolute;inset:0;z-index:20;background:#3D1B4Ee6;color:#fff;font-size:21px;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center}:is(#lost,#how)[hidden]{display:none}:is(#lost,#how) .go{padding:12px 34px}
 /* 上方資訊：一排 */
 #hud{position:absolute;left:var(--l);right:var(--r);top:10px;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:3;font-variant-numeric:tabular-nums}
 #hud button{pointer-events:auto}
@@ -51,13 +59,13 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b{font-weight:400}
 #toast.on span{opacity:1;transform:none}
 /* 操作：左手走，右手射、跳、衝 */
 .pad3{position:absolute;border:0;border-radius:50%;z-index:3;touch-action:none;line-height:1.1;padding:0}
-#fire{right:var(--r);bottom:20px;width:104px;height:104px;background:#E8562E;color:#fff;font-size:27px;box-shadow:0 7px 0 #8f2f14}
+#fire{right:var(--r);bottom:calc(var(--b) + 20px);width:104px;height:104px;background:#E8562E;color:#fff;font-size:27px;box-shadow:0 7px 0 #8f2f14}
 #fire.water{background:#2D93CC;box-shadow:0 7px 0 #17587d}#fire.salt{background:#fff;color:var(--plum);box-shadow:0 7px 0 #b9a7b4}
 #fire small{display:block;font-size:15px}
-#jump{right:calc(var(--r) + 116px);bottom:14px;width:80px;height:80px;background:var(--plum);color:#fff;font-size:24px;box-shadow:0 6px 0 #6b173a}
-#dash{right:calc(var(--r) + 84px);bottom:112px;width:66px;height:66px;color:var(--deep);font-size:20px;background:conic-gradient(#b98a45 calc(var(--cd,0)*360deg),var(--gold) 0);box-shadow:0 5px 0 #9c7338}
+#jump{right:calc(var(--r) + 116px);bottom:calc(var(--b) + 14px);width:80px;height:80px;background:var(--plum);color:#fff;font-size:24px;box-shadow:0 6px 0 #6b173a}
+#dash{right:calc(var(--r) + 84px);bottom:calc(var(--b) + 112px);width:66px;height:66px;color:var(--deep);font-size:20px;background:conic-gradient(#b98a45 calc(var(--cd,0)*360deg),var(--gold) 0);box-shadow:0 5px 0 #9c7338}
 .pad3.on{transform:translateY(4px);filter:brightness(1.08)}
-#act{position:absolute;left:50%;translate:-50% 0;bottom:18px;width:260px;z-index:3}
+#act{position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--b) + 18px);width:260px;z-index:3}
 #joy{position:absolute;width:124px;height:124px;margin:-62px;border-radius:50%;background:#3D1B4E3d;border:3px solid #fff9;pointer-events:none;z-index:2}
 #joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fffffff0}
 #joy.hint{animation:hint 1.8s infinite ease-in-out}#joy.hint i{animation:nub 1.8s infinite ease-in-out}
@@ -66,7 +74,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b{font-weight:400}
 .go:active{transform:translateY(4px);box-shadow:0 1px 0 #6b173a}
 .go.gold{background:var(--gold);color:var(--deep);box-shadow:0 5px 0 #b98a45}
 /* 開頭 */
-#title{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px calc(var(--r) + 22px) 20px calc(var(--l) + 22px);z-index:5;pointer-events:none}
+#title{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px calc(var(--r) + 22px) calc(var(--b) + 20px) calc(var(--l) + 22px);z-index:5;pointer-events:none}
 #title h1{font-size:62px;line-height:1.05;color:var(--deep);white-space:nowrap}
 #title p{font-size:19px;color:var(--deep);margin-top:10px;white-space:pre-line}
 #title h1,#title p{text-shadow:0 0 14px #fff,0 0 5px #fff,0 1px 0 #fff}
@@ -82,9 +90,10 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b{font-weight:400}
 #app.cute #dash{background:conic-gradient(#e08fb6 calc(var(--cd,0)*360deg),var(--gold) 0);box-shadow:0 5px 0 #c97aa0}
 /* 大招集氣圈 */
 #fire::after{content:"";position:absolute;inset:-9px;border-radius:50%;pointer-events:none;background:conic-gradient(#FFE08A calc(var(--ch,0)*360deg),#ffffff3d 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(closest-side,#0000 calc(100% - 7px),#000 calc(100% - 6px))}#fire.water::after{opacity:.8}
+#title #tip{pointer-events:auto;display:block;margin-top:10px;padding:0 16px}#title #tip[hidden]{display:none}
 #title .sub{background:#fffffff0;border:0;border-radius:16px;min-height:44px;font-size:16px}
 /* 右側面板 */
-#sheet{position:absolute;right:0;top:0;bottom:0;width:min(450px,56%);overflow-y:auto;background:var(--cream);border-radius:26px 0 0 26px;padding:9px calc(var(--r) + 6px) 10px 20px;z-index:6;display:grid;gap:9px;align-content:safe center;user-select:text;-webkit-user-select:text;touch-action:pan-y}
+#sheet{position:absolute;right:0;top:0;bottom:0;width:calc(min(450px,56%) + var(--xr,0px));overflow-y:auto;background:var(--cream);border-radius:26px 0 0 26px;padding:9px calc(var(--r) + 6px) calc(var(--b) + 10px) 20px;z-index:6;display:grid;gap:9px;align-content:safe center;user-select:text;-webkit-user-select:text;touch-action:pan-y}
 #app.rot #sheet{touch-action:pan-x}
 #sheet h2{font-size:27px;line-height:1.15;color:var(--plum)}#sheet h3{font-size:19px;color:var(--plum);margin-top:4px}
 .top{position:sticky;top:-9px;z-index:2;background:var(--cream);padding:4px 0;margin:-4px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -175,7 +184,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b{font-weight:400}
 #bang.fever div{background:linear-gradient(90deg,#0000,#FF6FAFe6 22%,#FFB02Ef0 50%,#FF6FAFe6 78%,#0000)}#bang.fever b{color:#FFF7C2;-webkit-text-stroke:9px #B3185E}#bang.fever small{color:#5A1030}
 @keyframes bandin{from{transform:rotate(-3deg) translateX(-100%)}}@keyframes slam{0%{transform:scale(2.4);opacity:0}}
 /* 招式三選一 */
-#pick{position:absolute;inset:0;z-index:7;background:radial-gradient(ellipse at center,#5b2c72d9,#2a0d33f2);display:grid;place-content:center;justify-items:center;gap:12px;padding:8px var(--r) 10px var(--l)}#pick[hidden]{display:none}
+#pick{position:absolute;inset:0;z-index:7;background:radial-gradient(ellipse at center,#5b2c72d9,#2a0d33f2);display:grid;place-content:center;justify-items:center;gap:12px;padding:8px var(--r) calc(var(--b) + 10px) var(--l)}#pick[hidden]{display:none}
 #pick h2{color:#FFE9B0;font-size:27px;line-height:1.1;-webkit-text-stroke:6px #7A1B4B;paint-order:stroke fill}
 #pick h2{text-align:center}#pick h2 small{display:block;font-size:16px;color:#fff;-webkit-text-stroke:0;margin-top:3px}
 /* 暫停時光效也停 */
@@ -222,21 +231,22 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b{font-weight:400}
 <button class="pad3" id="dash" hidden>衝</button>
 <button class="pad3" id="jump" hidden>跳</button>
 <button class="pad3" id="fire" hidden>射</button>
-<section id="title"><div><h1><span>小青梅的</span><b><i>500</i>天</b></h1><p id="load">梅園準備中…</p></div><div><div id="lv" hidden></div><button class="go" id="start" hidden>開始玩</button><button class="sub" id="reset" hidden>清掉進度，重新開始</button></div></section>
+<section id="title"><div><h1><span>小青梅的</span><b><i>500</i>天</b></h1><p id="load">梅園準備中…</p><button class="sub" id="tip" hidden>iPhone 滿版玩法</button></div><div><div id="lv" hidden></div><button class="go" id="start" hidden>開始玩</button><button class="sub" id="reset" hidden>清掉進度，重新開始</button></div></section>
 <section id="sheet" hidden></section>
 <div id="lost" hidden><p>畫面停住了</p><p>進度都有存，重新載入就能接著玩。</p><button class="go">重新載入</button></div>
+<div id="how" hidden></div>
 <div id="wipe"></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
-<script src="js/data.js?v=202612260028"></script>
-<script src="js/core.js?v=202612260028"></script>
-<script src="js/gun.js?v=202612260028"></script>
-<script src="js/music.js?v=202612260028"></script>
-<script src="js/fx.js?v=202612260028"></script>
-<script src="js/power.js?v=202612260028"></script>
-<script src="js/world.js?v=202612260028"></script>
-<script src="js/levels.js?v=202612260028"></script>
-<script src="js/decor.js?v=202612260028"></script>
-<script src="js/ui.js?v=202612260028"></script>
+<script src="js/data.js?v=202612260038"></script>
+<script src="js/core.js?v=202612260038"></script>
+<script src="js/gun.js?v=202612260038"></script>
+<script src="js/music.js?v=202612260038"></script>
+<script src="js/fx.js?v=202612260038"></script>
+<script src="js/power.js?v=202612260038"></script>
+<script src="js/world.js?v=202612260038"></script>
+<script src="js/levels.js?v=202612260038"></script>
+<script src="js/decor.js?v=202612260038"></script>
+<script src="js/ui.js?v=202612260038"></script>
 </body>
 </html>
