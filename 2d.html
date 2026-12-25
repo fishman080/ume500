@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>小青梅的 500 天</title>
+<meta name="claude:search" content="梅問屋梅子元氣館的手機闖關遊戲。玩家在館內找到五個關卡牌，輸入密碼後玩分大小、去籽、排順序、停在 500 天、翻牌五個小遊戲，集滿五個字打開寶箱，拿兌換券到櫃台領小禮。畫面是插畫地圖，也叫集章遊戲、尋寶遊戲、scavenger hunt。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{color-scheme:light;--plum:#A02859;--deep:#3D1B4E;--cream:#FFF8F0;--gold:#E8B86D;--green:#7FA52E;--ink:#3A1A35;--soft:#F6DDD3}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.6 Huninn,"jf-openhuninn","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h1,h2,p{margin:0}
+[hidden]{display:none!important}
+
+/* 首頁 */
+#home{max-width:1060px;margin:auto;min-height:100%;display:grid;align-content:start;color:var(--cream)}
+header{padding:18px 20px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+h1{font-size:clamp(32px,8.6vw,46px);line-height:1.08;font-weight:400}
+header p{font-size:16px;opacity:.92}
+#snd{grid-row:1;grid-column:2;width:46px;height:46px;border-radius:50%;border:2px solid #ffffff55;background:none;display:grid;place-items:center}
+#map{position:relative;aspect-ratio:390/600;background:#F9CDB8;overflow:hidden}
+#map>svg{position:absolute;inset:0;width:100%;height:100%}
+.spot{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;display:grid;justify-items:center;gap:5px;width:116px}
+.spot i{width:68px;height:68px;border-radius:50%;background:var(--cream);border:4px solid var(--plum);display:grid;place-items:center;box-shadow:0 5px 0 #6b173a;font-style:normal;transition:transform .12s}
+.spot:active i{transform:translateY(4px)}
+.spot svg{width:44px;height:44px}
+.spot b{font-weight:400;font-size:15px;line-height:1.25;background:var(--deep);color:var(--cream);padding:3px 10px;border-radius:12px}
+.spot.ok i{background:var(--plum);color:#fff;border-color:var(--gold);font-size:34px;line-height:1;transform:rotate(-8deg)}
+.spot.chest i{width:78px;height:78px;border-radius:20px;border-color:var(--gold);background:#5a2a6e;box-shadow:0 5px 0 #26102f}
+.spot.chest svg{width:56px;height:56px}
+.spot.chest.ready i{animation:bob 1s infinite alternate}
+@keyframes bob{to{transform:translateY(-7px)}}
+#me{position:absolute;width:64px;transform:translate(-50%,-100%);transition:left .7s,top .7s;pointer-events:none}
+#side{padding:18px 20px 26px;display:grid;gap:14px;align-content:start}
+#prog{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;align-items:center}
+#prog strong{font-weight:400;font-size:34px;line-height:1}
+#bar{height:18px;border-radius:9px;background:#ffffff2b;overflow:hidden}
+#bar div{height:100%;border-radius:9px;background:linear-gradient(90deg,#A9C94A,#E0A24A,#C8406F);transition:width .7s}
+#word{display:flex;gap:8px}
+#word span{flex:1;max-width:62px;aspect-ratio:1;border-radius:14px;border:2px dashed #ffffff66;display:grid;place-items:center;font-size:28px;line-height:1}
+#word span.ok{background:var(--gold);color:var(--deep);border:0}
+#side ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:16px}
+#reset{justify-self:start;background:none;border:0;padding:10px 0;min-height:44px;text-decoration:underline;color:var(--cream);opacity:.85;font-size:15px}
+@media(min-width:680px){#home{grid-template-columns:minmax(0,46fr) minmax(0,54fr);grid-template-rows:auto 1fr;align-items:start}#map{grid-row:1/3;max-height:100vh}header{padding:36px 32px 14px}h1{font-size:clamp(32px,4.4vw,46px)}#side{padding:10px 32px 32px}}
+
+/* 關卡畫面 */
+#panel{position:fixed;inset:0;background:var(--cream);overflow-y:auto;z-index:5}
+.in{max-width:520px;min-height:100%;margin:auto;padding:14px 20px 28px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:center;gap:12px}
+.back{width:46px;height:46px;flex:none;border-radius:50%;border:0;background:var(--soft);display:grid;place-items:center}
+h2{font-size:29px;line-height:1.15;font-weight:400;color:var(--plum)}
+.go{border:0;border-radius:20px;background:var(--plum);color:#fff;font-size:21px;min-height:60px;padding:12px 22px;box-shadow:0 6px 0 #6b173a;width:100%}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #6b173a}
+.go:disabled{background:#c9b4bd;box-shadow:0 6px 0 #a8929c;color:#fff}
+.go.big{min-height:84px;font-size:28px}
+.stage{background:var(--soft);border-radius:26px;overflow:hidden;position:relative}
+.stage svg{display:block;width:100%;max-height:40vh}
+.say{min-height:1.6em;text-align:center;font-size:19px}
+.place{background:var(--deep);color:var(--cream);border-radius:20px;padding:14px 18px}
+.place small{display:block;font-size:15px;opacity:.85}
+.place b{font-weight:400;font-size:22px;line-height:1.3}
+#pin{width:100%;height:70px;border-radius:20px;border:3px solid var(--plum);background:#fff;text-align:center;font-size:36px;letter-spacing:.35em;padding-left:.35em}
+.demo{border:2px dashed var(--plum);border-radius:16px;padding:8px 14px;background:none;min-height:48px;font-size:16px;color:var(--plum)}
+.dots{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.dots i{width:18px;height:18px;border-radius:50%;background:#e6cbd0}
+.dots i.on{background:var(--green)}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bins button{border:0;border-radius:20px;background:var(--gold);box-shadow:0 6px 0 #b98a45;height:126px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 6px 8px;font-size:22px;line-height:1.2}
+.bins button:active{transform:translateY(4px);box-shadow:0 2px 0 #b98a45}
+.bins i{border-radius:50%;background:var(--deep);margin:auto}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-9px)}50%{transform:translateX(9px)}75%{transform:translateX(-5px)}}
+.pop{animation:pop .35s}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.1)}}
+#belt{height:220px;display:grid;place-items:start center;padding-top:6px;background:linear-gradient(#F6DDD3 72%,#8b5a72 72% 80%,#6d4259 80%)}
+#belt div{height:158px;display:flex;align-items:flex-end}
+#track{height:56px;border-radius:28px;background:#ecd0cc;position:relative;overflow:hidden}
+#zone{position:absolute;top:0;bottom:0;background:var(--green)}
+#mark{position:absolute;top:4px;bottom:4px;width:12px;margin-left:-6px;border-radius:6px;background:var(--deep)}
+.steps{display:grid;gap:10px}
+.steps button{display:grid;grid-template-columns:54px minmax(0,1fr) 40px;align-items:center;gap:12px;text-align:left;border:3px solid #e9c9c9;background:#fff;border-radius:18px;min-height:68px;padding:5px 12px;font-size:21px;line-height:1.25}
+.steps button.on{background:var(--plum);border-color:var(--plum);color:#fff}
+.steps span{font-size:26px;text-align:center}
+.steps svg{width:50px;height:50px;display:block}
+#days{font-size:68px;line-height:1;text-align:center;color:var(--plum);font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cards button{aspect-ratio:1;border:0;padding:0;border-radius:18px;background:var(--plum);overflow:hidden;box-shadow:0 4px 0 #6b173a;display:grid;place-items:center}
+.cards button svg{width:56%}
+.cards img{width:100%;height:100%;object-fit:cover;display:none}
+.cards .up{background:#fff;box-shadow:0 0 0 3px var(--gold)}
+.cards .up img{display:block}.cards .up svg{display:none}
+.cards .got{box-shadow:0 0 0 4px var(--green)}
+.tiles{display:flex;gap:8px;justify-content:center}
+.tiles button,.tiles span{flex:1;max-width:76px;aspect-ratio:1;border-radius:16px;font-size:34px;line-height:1;display:grid;place-items:center;padding:0}
+.tiles span{border:3px dashed #cfa5b3}
+.tiles span.ok{border:0;background:var(--plum);color:#fff}
+.tiles button{border:0;background:var(--gold);box-shadow:0 5px 0 #b98a45}
+.tiles button:disabled{opacity:.25;box-shadow:none}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{border:3px solid #e9c9c9;background:#fff;border-radius:18px;min-height:64px;padding:6px 8px;font-size:19px;line-height:1.25}
+.stampbig{width:150px;height:150px;border-radius:50%;background:var(--plum);border:6px double var(--cream);outline:5px solid var(--plum);color:#fff;font-size:82px;line-height:1;display:grid;place-items:center;margin:14px auto;transform:rotate(-8deg)}
+.fact{background:var(--soft);border-radius:20px;padding:14px 18px}
+.win{animation:pop .4s}
+#ticket{background:var(--plum);color:#fff;border-radius:26px;padding:22px 20px;display:grid;gap:12px;text-align:center;--h:14px;-webkit-mask:radial-gradient(circle at 0 62%,#0000 var(--h),#000 calc(var(--h) + 1px)) left/60% 100% no-repeat,radial-gradient(circle at 100% 62%,#0000 var(--h),#000 calc(var(--h) + 1px)) right/60% 100% no-repeat;mask:radial-gradient(circle at 0 62%,#0000 var(--h),#000 calc(var(--h) + 1px)) left/60% 100% no-repeat,radial-gradient(circle at 100% 62%,#0000 var(--h),#000 calc(var(--h) + 1px)) right/60% 100% no-repeat}
+#ticket img{width:104px;height:104px;object-fit:contain;background:var(--cream);border-radius:50%;padding:12px;margin:auto}
+#ticket b{font-weight:400;font-size:30px;line-height:1.2}
+#ticket dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#ticket dt{font-size:14px;opacity:.9}#ticket dd{margin:0;font-size:21px;line-height:1.3;font-variant-numeric:tabular-nums}
+#ticket.used{background:#77646f}
+#hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#hold u{position:absolute;inset:0 auto 0 0;width:0;background:var(--green)}
+#hold.on u{width:100%;transition:width 2s linear}
+#hold span{position:relative}
+@media(prefers-reduced-motion:reduce){.spot.chest.ready i,.pop,.win,.shake{animation:none}#me,#bar div{transition:none}}
+</style>
+</head>
+<body>
+<main id="home">
+  <header>
+    <h1>小青梅的 500 天</h1>
+    <button id="snd" aria-label="開關音效"></button>
+    <p>在館內找到五個關卡牌，陪小青梅長大，打開寶箱。</p>
+  </header>
+  <div id="map"></div>
+  <div id="side">
+    <div id="prog"><strong id="day"></strong><div id="bar"><div></div></div></div>
+    <div id="word" aria-label="已收集的字"></div>
+    <ul>
+      <li>點地圖上的關卡，看它藏在哪裡。</li>
+      <li>順序不限，一家人一支手機一起玩。</li>
+      <li>走路時先把手機收起來，找到牌子再打開。</li>
+    </ul>
+    <button id="reset">重新開始</button>
+  </div>
+</main>
+<section id="panel" hidden aria-live="polite"></section>
+
+<script>
+{
+/* ===== 梅問屋可以自己改的設定 ===== */
+const DEMO = true;              // 正式上線改成 false：不再顯示密碼
+const PRIZE = '櫃台小禮一份';     // 兌換券上的獎品名稱
+// place＝牌子放的位置，code＝牌子上的密碼，ch＝過關拿到的字
+const SPOTS = [
+  {id:'grade',name:'分大小', code:'218',ch:'盡',x:72,y:17,place:'青梅清洗分級設備旁',how:'看看梅子多大，放進大小剛好的洞。',fact:'青梅摘下來有大有小，要先洗乾淨、分好大小。館內展示的這套設備，就是做這件事的。'},
+  {id:'pit',  name:'去籽',  code:'364',ch:'在',x:27,y:30,place:'去籽醃梅 DIY 區',how:'黑色指針走到綠色的地方，就按下去！',fact:'去籽醃梅 DIY 就是用打籽機，把梅子的籽推出來。3 歲以上就可以跟爸媽一起做。'},
+  {id:'order',name:'排順序',code:'507',ch:'梅',x:74,y:45,place:'參觀走道',how:'梅子要經過哪些步驟？從第一步開始點。',fact:'梅子要醃兩次：先鹽漬，再糖漬，然後慢慢等它熟成。'},
+  {id:'jar',  name:'等 500 天',code:'739',ch:'問',x:26,y:60,place:'500 天熟成介紹牌旁',how:'時間跑得很快，在第 500 天按停！',fact:'500 天比一年還多 135 天。你吃到的這顆梅子，等你等了很久。'},
+  {id:'match',name:'翻牌配對',code:'852',ch:'屋',x:73,y:73,place:'賣場試吃區',how:'翻開兩張一樣的，就能收下來。',fact:'賣場除了梅酒，其他商品都可以試吃試喝。找找看你剛剛翻到的梅子！'}
+];
+const SOURCES = ['Google','Facebook','Instagram','路過','親友介紹','以前來過','其他'];
+/* ===== 設定到這裡 ===== */
+
+const WORD='盡在梅問屋', KEY='ume500-v1', $=s=>document.querySelector(s), panel=$('#panel');
+const fresh=()=>({ok:[],open:false,src:'',no:'',used:'',mute:false});
+let S=fresh(), stop=()=>{}, ac;
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+S.ok=[...new Set((S.ok||[]).map(k=>k==='grill'?'match':k))];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const later=(f,ms)=>{const t=setTimeout(f,ms),old=stop;stop=()=>{clearTimeout(t);old()}};
+
+function tone(...n){if(S.mute)return;try{ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume();n.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.24)})}catch(e){}}
+const good=()=>tone(660,880), bad=()=>tone(220), yay=()=>tone(523,659,784,1047);
+
+/* ---------- 圖 ---------- */
+const SKIN=['#A3C644','#C6CB4C','#E3B04C','#CF7446','#A83A58','#7A2347'], DARK=['#7E9F2C','#A2A535','#C08B31','#A95530','#832A43','#571632'];
+function plum(d,happy=true,extra=''){const k=Math.min(5,d/100|0),c=SKIN[k],n=DARK[k];
+  return `<svg viewBox="0 0 100 108" ${extra} aria-hidden="true"><path d="M50 20C52 10 58 5 66 4" fill="none" stroke="#6b4a2b" stroke-width="5" stroke-linecap="round"/><path d="M62 8c12-9 26-5 30 4-11 7-24 6-30-4z" fill="#6E9A2C"/><ellipse cx="50" cy="61" rx="42" ry="41" fill="${c}"/><path d="M50 102a42 41 0 0 0 40-54c2 30-20 46-54 44a42 41 0 0 0 14 10z" fill="${n}"/><path d="M50 21c-5 5-6 11-5 16" fill="none" stroke="${n}" stroke-width="4" stroke-linecap="round"/><ellipse cx="28" cy="42" rx="8" ry="5" fill="#fff" opacity=".5" transform="rotate(-38 28 42)"/>${k>2?`<path d="M14 66q8 3 9 12M82 40q-7 3-7 10M66 26q-3 6 2 10" fill="none" stroke="${n}" stroke-width="3" stroke-linecap="round"/>`:''}<circle cx="37" cy="60" r="5" fill="#2d1226"/><circle cx="63" cy="60" r="5" fill="#2d1226"/><circle cx="38.6" cy="58.4" r="1.7" fill="#fff"/><circle cx="64.6" cy="58.4" r="1.7" fill="#fff"/><ellipse cx="28" cy="70" rx="6" ry="4" fill="#F2795F" opacity=".6"/><ellipse cx="72" cy="70" rx="6" ry="4" fill="#F2795F" opacity=".6"/>${happy?'<path d="M42 69q8 10 16 0z" fill="#2d1226"/>':'<path d="M43 74q7-6 14 0" fill="none" stroke="#2d1226" stroke-width="3.5" stroke-linecap="round"/>'}</svg>`}
+const flower=(c='#fff',m='#E8B86D')=>`<svg viewBox="0 0 60 60" aria-hidden="true">${[0,72,144,216,288].map(a=>`<circle cx="30" cy="16" r="12" fill="${c}" transform="rotate(${a} 30 30)"/>`).join('')}<circle cx="30" cy="30" r="8" fill="${m}"/></svg>`;
+const dot=(x,y,r,c='#A3C644')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const ICON={
+  grade:`<svg viewBox="0 0 44 44" aria-hidden="true">${dot(8,28,5)}${dot(21,25,8)}${dot(36,21,7.5,'#7FA52E')}<path d="M3 38h38" stroke="#A02859" stroke-width="4" stroke-linecap="round"/></svg>`,
+  pit:`<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 3v13" stroke="#3D1B4E" stroke-width="6" stroke-linecap="round"/>${dot(22,27,12)}<ellipse cx="22" cy="27" rx="4" ry="6" fill="#8A5A34"/></svg>`,
+  order:`<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M5 35h10V25h12V15h12" fill="none" stroke="#A02859" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>${dot(33,7,5)}</svg>`,
+  jar:`<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M12 4h20v6H12z" fill="#A02859"/><rect x="7" y="11" width="30" height="30" rx="8" fill="#F3D9A8"/><path d="M7 22h30v11a8 8 0 0 1-8 8H15a8 8 0 0 1-8-8z" fill="#CF7446"/>${dot(16,31,5,'#7A2347')}${dot(27,29,5,'#7A2347')}</svg>`,
+  match:`<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="4" y="9" width="21" height="28" rx="4" fill="#E8B86D" transform="rotate(-9 14 23)"/><rect x="19" y="8" width="21" height="28" rx="4" fill="#A02859" transform="rotate(8 29 22)"/>${dot(29,22,6)}</svg>`};
+const chest=o=>`<svg viewBox="0 0 160 130" aria-hidden="true">${o?'<path d="M80 62 20 0h120z" fill="#FFE7A8" opacity=".7"/>':''}<path d="${o?'M22 46 30 14h100l8 32z':'M18 62V46a26 26 0 0 1 26-26h72a26 26 0 0 1 26 26v16z'}" fill="#B5583A"/><rect x="18" y="60" width="124" height="58" rx="8" fill="#96432C"/><path d="M18 104h124v6a8 8 0 0 1-8 8H26a8 8 0 0 1-8-8z" fill="#73301F"/><path d="M38 60h12v58H38zM110 60h12v58h-12zM18 60h124v9H18z" fill="#E8B86D"/>${o?`${dot(62,52,13)}${dot(84,47,14,'#C6CB4C')}${dot(104,53,12,'#A83A58')}`:'<rect x="66" y="54" width="28" height="30" rx="6" fill="#F6D79B"/><path d="M80 64v10" stroke="#73301F" stroke-width="6" stroke-linecap="round"/>'}</svg>`;
+const tree=(x,y,s,c='#7FA52E')=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-3 0V-20M3 0V-18" stroke="#70452f" stroke-width="5"/><circle cx="0" cy="-36" r="22" fill="${c}"/><circle cx="-15" cy="-27" r="13" fill="${c}"/><circle cx="16" cy="-26" r="13" fill="#6b9126"/>${dot(-8,-40,4,'#D2E07A')}${dot(8,-31,4,'#D2E07A')}${dot(-14,-24,4,'#D2E07A')}</g>`;
+const MAP=`<svg viewBox="0 0 390 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#FBE3C4"/><stop offset="1" stop-color="#F4A994"/></linearGradient><linearGradient id="gd" x2="0" y2="1"><stop stop-color="#B9CC62"/><stop offset="1" stop-color="#8FB03C"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0h390v220H0z"/><circle cx="86" cy="52" r="26" fill="#FFF3D6"/>
+<path d="M0 96Q70 40 150 84T290 50 390 84V240H0z" fill="#D98A8F"/><path d="M0 130Q90 84 180 122T390 108V260H0z" fill="#B9777F"/>
+<path d="M0 164Q110 112 220 150T390 140V600H0z" fill="url(#gd)"/><path d="M0 330q120-46 230-8t160-14v292H0z" fill="#7FA236"/><path d="M0 470q130-34 220-8t170-10v148H0z" fill="#6C8E2C"/>
+<g fill="none" stroke-linecap="round"><path d="M300 98C170 112 40 150 100 196s250 24 214 92-250 34-224 92 230 18 206 78-90 50-100 90" stroke="#5f7d27" stroke-width="42" transform="translate(0 5)"/><path d="M300 98C170 112 40 150 100 196s250 24 214 92-250 34-224 92 230 18 206 78-90 50-100 90" stroke="#F7E3C0" stroke-width="36"/><path d="M300 98C170 112 40 150 100 196s250 24 214 92-250 34-224 92 230 18 206 78-90 50-100 90" stroke="#E0BF8F" stroke-width="3" stroke-dasharray="2 14"/></g>
+${tree(40,150,.8)}${tree(196,118,.62)}${tree(356,190,.9)}${tree(200,262,.95)}${tree(30,318,1)}${tree(196,416,1)}${tree(360,420,1.05)}${tree(34,520,1.15)}
+<g transform="translate(195 600)"><path d="M-104 0v-60h208V0z" fill="#F7D3DC"/><path d="M-122-56 0-112 122-56z" fill="#3D2A38"/><path d="M-104-60h208M-70 0v-58M70 0v-58M-104-30h34M70-30h34" stroke="#3D2A38" stroke-width="6"/></g></svg>`;
+
+/* ---------- 首頁 ---------- */
+$('#map').innerHTML=MAP+SPOTS.map(s=>`<button class="spot" data-id="${s.id}" style="left:${s.x}%;top:${s.y}%"><i></i><b>${s.name}</b></button>`).join('')+`<button class="spot chest" data-id="chest" style="left:50%;top:91%"><i>${chest(false)}</i></button><div id="me"></div>`;
+function home(){
+  stop();stop=()=>{};panel.hidden=true;$('#home').inert=false;
+  const n=S.ok.length,d=n*100,all=n===5;
+  $('#day').textContent=`第 ${d} 天`;$('#bar div').style.width=n?`${n*20}%`:'0';
+  $('#word').innerHTML=SPOTS.map(s=>S.ok.includes(s.id)?`<span class="ok">${s.ch}</span>`:'<span></span>').join('');
+  document.querySelectorAll('.spot').forEach(b=>{const s=SPOTS.find(x=>x.id===b.dataset.id);
+    if(!s){b.classList.toggle('ready',all);b.setAttribute('aria-label',all?'打開寶箱':'寶箱，集滿五個字才能開');return}
+    const ok=S.ok.includes(s.id);b.classList.toggle('ok',ok);b.querySelector('i').innerHTML=ok?s.ch:ICON[s.id]});
+  const last=SPOTS.find(s=>s.id===S.ok[n-1]),me=$('#me');
+  me.innerHTML=plum(d);me.style.left=(last?last.x+(last.x>50?-24:24):42)+'%';me.style.top=(last?last.y+4:21)+'%';
+  $('#snd').innerHTML=`<svg viewBox="0 0 24 24" width="24" fill="none" stroke="#FFF8F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="#FFF8F0"/>${S.mute?'<path d="m17 9 5 6m0-6-5 6"/>':'<path d="M17 9q2 3 0 6M20 6q4 6 0 12"/>'}</svg>`;
+  $('#snd').setAttribute('aria-pressed',!S.mute);
+}
+function show(title,html){
+  stop();stop=()=>{};
+  panel.innerHTML=`<div class="in"><div class="top"><button class="back" aria-label="回地圖"><svg viewBox="0 0 24 24" width="24" fill="none" stroke="#A02859" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button><h2>${title}</h2></div>${html}</div>`;
+  panel.hidden=false;panel.scrollTop=0;$('#home').inert=true;panel.querySelector('.back').onclick=()=>{leave();home()};
+}
+const leave=()=>{if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}};
+
+/* ---------- 找牌子、輸入密碼 ---------- */
+function find(s){
+  const done=S.ok.includes(s.id);
+  show(s.name,`<div class="stage"><div style="width:46%;margin:18px auto 10px">${plum(S.ok.length*100)}</div></div>
+  <div class="place"><small>關卡牌在這裡</small><b>${s.place}</b></div>
+  <form style="display:grid;gap:12px"><label for="pin">輸入牌子上的三個數字</label><input id="pin" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="???"><p class="say" id="say">${done?'這關已經過了，也可以再玩一次。':''}</p><button class="go">開始闖關</button></form>
+  ${DEMO?`<button class="demo" id="fill">試玩版：這關密碼是 ${s.code}，點這裡填入</button>`:''}`);
+  const pin=$('#pin');
+  panel.querySelector('form').onsubmit=e=>{e.preventDefault();if(pin.value.trim()===s.code){good();play(s)}else{bad();$('#say').textContent='密碼不對，再看一次牌子上的數字。';pin.select()}};
+  if(DEMO)$('#fill').onclick=()=>{pin.value=s.code};
+}
+function play(s){show(s.name,`<p>${s.how}</p><div id="g" style="display:grid;gap:14px"></div><p class="say" id="say"></p>`);GAME[s.id]($('#g'),t=>$('#say').textContent=t,()=>won(s))}
+function won(s){
+  if(!S.ok.includes(s.id)){S.ok.push(s.id);save()}
+  yay();const n=S.ok.length;
+  show('過關了！',`<div class="stampbig win">${s.ch}</div><p class="say">拿到「${s.ch}」，小青梅長到第 ${n*100} 天。</p><p class="fact">${s.fact}</p><div style="flex:1"></div><button class="go" id="nx">${n===5?'去開寶箱':`還有 ${5-n} 關，回地圖`}</button>`);
+  $('#nx').onclick=()=>{leave();n===5?box():home()};
+}
+
+/* ---------- 五個小遊戲 ---------- */
+const dots=(n,t)=>Array.from({length:t},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
+const GAME={
+  grade(el,say,win){
+    const size=[62,104,150],hole=[26,44,64],q=shuf([0,0,0,1,1,1,2,2,2]);let n=0,busy=false;
+    el.innerHTML=`<div class="stage" id="belt"><div></div></div><div class="dots"></div><div class="bins">${['小','中','大'].map((t,i)=>`<button data-i="${i}"><i style="width:${hole[i]}px;height:${hole[i]}px"></i>${t}</button>`).join('')}</div>`;
+    const b=el.querySelector('#belt div');
+    const next=()=>{el.querySelector('.dots').innerHTML=dots(n,9);if(n===9)return win();b.innerHTML=plum(0,true,`style="width:${size[q[n]]}px"`);b.className='';void b.offsetWidth;b.className='pop';busy=false};
+    el.querySelectorAll('.bins button').forEach(k=>k.onclick=()=>{if(busy)return;if(+k.dataset.i===q[n]){busy=true;good();n++;say('放對了！');later(next,260)}else{bad();b.className='';void b.offsetWidth;b.className='shake';say(+k.dataset.i<q[n]?'洞太小，塞不進去。':'洞太大，換小一點的。')}});
+    next();
+  },
+  pit(el,say,win){
+    let n=0,z=.5,w=.3,p=0,id,t0=performance.now(),lock=false;
+    el.innerHTML=`<div class="stage"><svg viewBox="0 0 320 210"><path d="M0 176h320v34H0z" fill="#8b5a72"/><path d="M58 176V22h204v154" fill="none" stroke="#3D1B4E" stroke-width="14" stroke-linejoin="round"/><g id="rod" style="transition:transform .09s"><path d="M160 22v52" stroke="#9FA6B2" stroke-width="16"/><path d="M120 18h80" stroke="#A02859" stroke-width="18" stroke-linecap="round"/></g><g id="fr" transform="translate(118 84)"></g><ellipse id="seed" cx="160" cy="150" rx="10" ry="15" fill="#8A5A34" opacity="0"/></svg></div><div class="dots"></div><div id="track"><div id="zone"></div><div id="mark"></div></div><button class="go big" id="hit">按下去</button>`;
+    const fr=el.querySelector('#fr'),rod=el.querySelector('#rod'),seed=el.querySelector('#seed'),mark=el.querySelector('#mark'),zone=el.querySelector('#zone');
+    const set=()=>{z=.2+Math.random()*.6;zone.style.cssText=`left:${(z-w/2)*100}%;width:${w*100}%`;fr.innerHTML=plum(0,true,'width="84" height="91"');el.querySelector('.dots').innerHTML=dots(n,5);seed.setAttribute('opacity',0);seed.setAttribute('cx',160);rod.style.transform='';lock=false};
+    const run=t=>{const x=((t-t0)/1500)%2;p=x>1?2-x:x;mark.style.left=p*100+'%';id=requestAnimationFrame(run)};id=requestAnimationFrame(run);
+    const old=stop;stop=()=>{cancelAnimationFrame(id);old()};
+    el.querySelector('#hit').onclick=()=>{if(lock)return;lock=true;rod.style.transform='translateY(26px)';
+      if(Math.abs(p-z)<=w/2){n++;good();say('籽跳出來了！');seed.setAttribute('opacity',1);seed.setAttribute('cx',232);el.querySelector('.dots').innerHTML=dots(n,5);later(()=>n===5?win():set(),620)}
+      else{bad();say('差一點點，等指針走到綠色再按。');w=Math.min(.46,w+.03);later(()=>{rod.style.transform='';zone.style.cssText=`left:${(z-w/2)*100}%;width:${w*100}%`;lock=false},300)}};
+    set();
+  },
+  order(el,say,win){
+    const A=[['採下青梅',tree(25,48,.78).replace(/^/,'')],['洗乾淨、分大小',`<path d="M5 24h40l-5 20H10z" fill="#7FB7C9"/>${dot(17,22,7)}${dot(32,21,8)}`],['鹽漬',`<path d="M17 6h16l3 9v27H14V15z" fill="#fff" stroke="#3D1B4E" stroke-width="3"/><path d="M15 26h20v15H15z" fill="#CBD6DC"/><path d="M22 10h6" stroke="#3D1B4E" stroke-width="3"/>`],['糖漬',`<path d="M8 20 25 11l17 9v17l-17 9-17-9z" fill="#F6D79B"/><path d="M8 20l17 9 17-9M25 29v17" stroke="#C9964A" stroke-width="3" fill="none"/>`],['慢慢熟成',`<rect x="10" y="13" width="30" height="33" rx="8" fill="#CF7446"/><path d="M14 5h22v7H14z" fill="#3D1B4E"/>${dot(20,34,6,'#7A2347')}${dot(31,31,6,'#7A2347')}`]];
+    let n=0;el.innerHTML=`<div class="steps">${shuf([0,1,2,3,4]).map(i=>`<button data-i="${i}"><svg viewBox="0 0 50 50" aria-hidden="true">${A[i][1]}</svg>${A[i][0]}<span></span></button>`).join('')}</div>`;
+    el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.classList.contains('on'))return;
+      if(+b.dataset.i===n){n++;good();b.classList.add('on');b.querySelector('span').textContent=n;say(n<5?'對了，下一步呢？':'全部排好了！');if(n===5)later(win,700)}
+      else{bad();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say(n===0?'要先有梅子，才能開始喔。':'還沒輪到它，再想想。')}});
+  },
+  jar(el,say,win){
+    let d=0,id,t0=performance.now(),on=true,w=20;
+    el.innerHTML=`<div class="stage"><svg viewBox="0 0 320 220"><path d="M0 186h320v34H0z" fill="#8b5a72"/><path d="M104 18h112v24H104z" fill="#A02859"/><rect x="82" y="42" width="156" height="152" rx="34" fill="#FFF8F0"/><path id="liq" d="M82 82h156v78a34 34 0 0 1-34 34h-88a34 34 0 0 1-34-34z" fill="#F0DFA0"/><g id="ps"></g><path d="M100 70v78" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".6"/></svg></div><p id="days">0</p><button class="go big" id="hit">停！</button>`;
+    const ps=el.querySelector('#ps'),liq=el.querySelector('#liq'),out=el.querySelector('#days'),btn=el.querySelector('#hit');let kk=-1;
+    const paint=()=>{out.textContent=d;const k=Math.min(5,d/100|0);if(k!==kk){kk=k;liq.setAttribute('fill',['#F0DFA0','#EFCB7E','#E9AE62','#DB8A52','#C9694A','#B4503F'][k]);ps.innerHTML=[[96,112],[142,120],[184,106]].map(([x,y])=>`<g transform="translate(${x} ${y})">${plum(d,true,'width="50" height="54"')}</g>`).join('')}};
+    const run=t=>{d=Math.round((t-t0)/4800*600)%601;paint();if(on)id=requestAnimationFrame(run)};id=requestAnimationFrame(run);
+    const old=stop;stop=()=>{on=false;cancelAnimationFrame(id);old()};
+    btn.onclick=()=>{if(!on){on=true;t0=performance.now();btn.textContent='停！';say('');id=requestAnimationFrame(run);return}
+      on=false;cancelAnimationFrame(id);
+      if(Math.abs(d-500)<=w){good();btn.disabled=true;say(d===500?'剛剛好第 500 天！':`第 ${d} 天，很接近 500，熟成完成！`);later(win,1200)}
+      else{bad();w+=20;btn.textContent='再試一次';say(d<500?`才第 ${d} 天，還太早。`:`第 ${d} 天，等過頭了。`)}};
+  },
+  match(el,say,win){
+    const P=[['qmei','原味無籽Q梅'],['tea','綠茶無籽Q梅'],['shiso','紫蘇無籽Q梅'],['grill','燒梅'],['soup','濃縮酸梅湯'],['bag','花漾袋']];let up=[],n=0,busy=false;
+    el.innerHTML=`<div class="cards">${shuf([0,1,2,3,4,5,0,1,2,3,4,5]).map(i=>`<button data-i="${i}" aria-label="蓋著的牌">${flower('#F7D3DC')}<img src="img/${P[i][0]}.webp" alt=""></button>`).join('')}</div>`;
+    el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(busy||b.classList.contains('up'))return;const nm=P[b.dataset.i][1];b.classList.add('up');b.setAttribute('aria-label',nm);up.push(b);tone(520);
+      if(up.length<2)return say(nm);
+      if(up[0].dataset.i===up[1].dataset.i){up.forEach(x=>x.classList.add('got'));up=[];n++;good();say(`${nm}，配對成功！`);if(n===6)later(win,900)}
+      else{busy=true;say('不一樣，記住它們的位置。');later(()=>{up.forEach(x=>{x.classList.remove('up');x.setAttribute('aria-label','蓋著的牌')});up=[];busy=false},850)}});
+  }
+};
+
+/* ---------- 寶箱、問卷、兌換券 ---------- */
+function box(){
+  if(S.no)return ticket();
+  if(S.open)return ask();
+  if(S.ok.length<5){show('寶箱',`<div class="stage"><div style="width:70%;margin:22px auto">${chest(false)}</div></div><p class="say">寶箱鎖住了，還差 ${5-S.ok.length} 個字。</p><p>找到五個關卡牌、過完五關，就能拼出打開寶箱的通關密語。</p><div style="flex:1"></div><button class="go" id="nx">回地圖</button>`);$('#nx').onclick=home;return}
+  let n=0;
+  show('打開寶箱',`<div class="stage"><div id="bx" style="width:70%;margin:22px auto">${chest(false)}</div></div><p>把五個字排成通關密語。提示：品梅、玩梅，□□□□□！</p><div class="tiles" id="slot">${'<span></span>'.repeat(5)}</div><div class="tiles" id="pick">${shuf([...WORD]).map(c=>`<button>${c}</button>`).join('')}</div><p class="say" id="say"></p>`);
+  panel.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{if(b.textContent===WORD[n]){const s=$('#slot').children[n++];s.textContent=b.textContent;s.className='ok';b.disabled=true;good();
+    if(n===5){S.open=true;save();yay();$('#bx').innerHTML=chest(true);$('#say').textContent='寶箱打開了！';later(ask,1300)}}
+    else{bad();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');$('#say').textContent='這個字還沒輪到，再試試。'}});
+}
+function ask(){
+  show('最後一題',`<div class="stage"><div style="width:62%;margin:14px auto">${chest(true)}</div></div><p>請爸爸媽媽回答：今天怎麼知道梅問屋的？</p><div class="opts">${SOURCES.map(x=>`<button>${x}</button>`).join('')}</div><p style="font-size:15px">不用留姓名和電話，答案只會顯示在兌換券上給櫃台看。</p>`);
+  panel.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{S.src=b.textContent;S.no=Array.from({length:4},()=>'ACDEFHJKLMNPRTUVWXY34679'[Math.random()*24|0]).join('');save();yay();ticket()});
+}
+const stamp=()=>{const d=new Date(),z=x=>String(x).padStart(2,'0');return{day:`${d.getMonth()+1}/${d.getDate()}`,min:`${z(d.getHours())}:${z(d.getMinutes())}`,sec:z(d.getSeconds())}};
+function ticket(){
+  const used=S.used;
+  show(used?'已經兌換了':'拿到兌換券了！',`<div id="ticket" class="${used?'used':'win'}"><img src="img/logo.webp" alt="梅問屋"><b>${PRIZE}</b><p>${used?`${used} 已兌換`:'小青梅滿 500 天，恭喜全家過關'}</p><dl><div><dt>券號</dt><dd>${S.no}</dd></div><div><dt>現在時間</dt><dd id="clk"></dd></div><div><dt>來源</dt><dd id="from"></dd></div></dl></div>
+  <div style="width:120px;margin:4px auto">${plum(500)}</div>
+  ${used?'<p class="say">謝謝你陪小青梅長大，歡迎再來玩。</p>':'<p class="say">把這個畫面拿給櫃台看。</p><button class="go" id="hold"><u></u><span>店員長按 2 秒兌換</span></button>'}<div style="flex:1"></div>`);
+  $('#from').textContent=S.src;
+  const tick=()=>{const s=stamp();$('#clk').textContent=`${s.min}:${s.sec}`};tick();
+  const iv=setInterval(tick,1000);stop=()=>clearInterval(iv);
+  const h=$('#hold');if(!h)return;let t;
+  const on=e=>{if(e.type==='keydown'&&(e.repeat||!/^( |Enter)$/.test(e.key)))return;clearTimeout(t);h.classList.add('on');t=setTimeout(()=>{const s=stamp();S.used=`${s.day} ${s.min}`;save();yay();ticket()},2000)};
+  const off=()=>{clearTimeout(t);h.classList.remove('on')};
+  h.addEventListener('pointerdown',on);h.addEventListener('keydown',on);for(const x of['pointerup','pointerleave','pointercancel','keyup','blur'])h.addEventListener(x,off);h.oncontextmenu=e=>e.preventDefault();
+}
+
+/* ---------- 事件 ---------- */
+$('#map').onclick=e=>{const b=e.target.closest('.spot');if(!b)return;tone(520);const s=SPOTS.find(x=>x.id===b.dataset.id);s?find(s):box()};
+$('#snd').onclick=()=>{S.mute=!S.mute;save();home();good()};
+let sure=0;$('#reset').onclick=e=>{const b=e.currentTarget;if(!sure){sure=setTimeout(()=>{sure=0;b.textContent='重新開始'},4000);b.textContent='確定要清掉進度嗎？再點一次清除';return}clearTimeout(sure);sure=0;b.textContent='重新開始';S={...fresh(),mute:S.mute};save();home()};
+// 掃 QR Code 進來：網址後面加 #s218 就直接進那一關
+function route(){const m=/^#s(\d{3})$/.exec(location.hash),s=m&&SPOTS.find(x=>x.code===m[1]);if(s)play(s)}
+addEventListener('hashchange',route);
+function start(d){if(d&&d.S)S={...fresh(),...d.S};home();route()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
